@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Gateway;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Transaction;
+use App\Services\PaystackService;
+
 
 class CallbackController extends Controller
 {
@@ -23,7 +26,7 @@ class CallbackController extends Controller
             }
 
             // Find transaction
-            $transaction = \App\Models\Transaction::where('reference', $reference)
+            $transaction = Transaction::where('reference', $reference)
                 ->with('tenant')
                 ->first();
 
@@ -34,7 +37,7 @@ class CallbackController extends Controller
             $tenant = $transaction->tenant;
 
             // Verify with Paystack
-            $paystackService = new \App\Services\PaystackService(
+            $paystackService = new PaystackService(
                 $tenant->paystack_secret_key,
                 $tenant->paystack_public_key
             );

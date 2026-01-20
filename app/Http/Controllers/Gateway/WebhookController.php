@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Gateway;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use App\Models\Transaction;
+use App\Services\PaystackService;
+use App\Jobs\ProcessWebhookJob;
 
 class WebhookController extends Controller
 {
@@ -42,7 +46,7 @@ class WebhookController extends Controller
             }
 
             // Find transaction
-            $transaction = \App\Models\Transaction::where('reference', $reference)
+            $transaction = Transaction::where('reference', $reference)
                 ->with('tenant')
                 ->first();
 
@@ -54,7 +58,7 @@ class WebhookController extends Controller
             $tenant = $transaction->tenant;
 
             // Validate signature
-            $paystackService = new \App\Services\PaystackService(
+            $paystackService = new PaystackService(
                 $tenant->paystack_secret_key,
                 $tenant->paystack_public_key
             );
@@ -74,7 +78,7 @@ class WebhookController extends Controller
             }
 
             // Dispatch webhook processing to queue with retry mechanism
-            \App\Jobs\ProcessWebhookJob::dispatch($event, $transaction, $tenant)
+            ProcessWebhookJob::dispatch($event, $transaction, $tenant)
                 ->onQueue('webhooks');
 
             \Log::info('Webhook queued for processing', [
@@ -153,7 +157,7 @@ class WebhookController extends Controller
     protected function forwardToTenant($tenant, array $event, $transaction): void
     {
         try {
-            $response = \Http::timeout(10)->post($tenant->webhook_url, [
+            $response = Http::timeout(10)->post($tenant->webhook_url, [
                 'event' => $event['event'],
                 'data' => [
                     'reference' => $transaction->reference,

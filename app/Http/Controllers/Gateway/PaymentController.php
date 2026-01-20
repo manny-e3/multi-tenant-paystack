@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Gateway;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tenant;
+use App\Models\Transaction;
+use App\Services\PaystackService;
 
 class PaymentController extends Controller
 {
@@ -16,7 +18,7 @@ class PaymentController extends Controller
      */
     public function initialize(Request $request)
     {
-        //return $request->all();
+    
         try {
             // Validate request
             $validated = $request->validate([
@@ -59,7 +61,7 @@ class PaymentController extends Controller
             ];
 
             // Initialize with Paystack
-            $paystackService = new \App\Services\PaystackService(
+            $paystackService = new PaystackService(
                 $tenant->paystack_secret_key,
                 $tenant->paystack_public_key
             );
@@ -67,7 +69,7 @@ class PaymentController extends Controller
             $paystackResponse = $paystackService->initializeTransaction($paystackData);
 
             // Create transaction record
-            $transaction = \App\Models\Transaction::create([
+            $transaction = Transaction::create([
                 'tenant_id' => $tenant->id,
                 'reference' => $reference,
                 'email' => $validated['email'],
