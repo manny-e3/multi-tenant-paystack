@@ -28,7 +28,7 @@ A centralized Paystack payment gateway service built with Laravel 11/12 that sup
 ### 1. Clone and Install Dependencies
 
 ```bash
-git clone https://github.com/yourusername/paystack-gateway.git
+git clone https://github.com/manny-e3/multi-tenant-paystack.git
 cd paystack-gateway
 composer install
 ```
@@ -157,22 +157,7 @@ Headers returned:
 ### 3. Credential Encryption
 Paystack keys are encrypted at rest using Laravel's `encrypt()` and automatically decrypted when needed.
 
-## 🚀 Production Deployment
 
-### Supervisor Configuration
-For production, use Supervisor to keep the queue worker running. Create `/etc/supervisor/conf.d/paystack-worker.conf`:
-
-```ini
-[program:paystack-worker]
-process_name=%(program_name)s_%(process_num)02d
-command=php /path/to/app/artisan queue:work --queue=webhooks --sleep=3 --tries=3
-autostart=true
-autorestart=true
-user=www-data
-numprocs=2
-redirect_stderr=true
-stdout_logfile=/path/to/app/storage/logs/worker.log
-```
 
 ## 🧪 Testing
 
@@ -205,14 +190,6 @@ php artisan test
 - `metadata`: JSON payload
 - `paystack_response`: Full JSON response from provider
 
-## 🔮 Future Enhancements
-
-- [x] Queue webhook processing
-- [x] Retry mechanism for failed webhooks
-- [x] API rate limiting per tenant
-- [ ] Admin dashboard for analytics across tenants
-- [ ] Support for Partial Payments
-- [ ] Support for Subscriptions
 
 ## 📄 License
 MIT License
